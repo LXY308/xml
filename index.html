@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Book Catalogue Display</title>
+  <style>
+    .book-item { border: 1px solid #ccc; padding: 10px; margin: 10px 0; border-radius: 5px; }
+  </style>
+</head>
+<body>
+  <h1>Book Catalogue</h1>
+  <div id="bookContainer"></div>
+
+  <script>
+    // Get display container
+    const bookContainer = document.getElementById('bookContainer');
+    // Fetch XML data using fetch API
+    fetch('book.xml')
+      .then(response => {
+        if (!response.ok) {
+          throw new Error('Failed to fetch XML data: ' + response.status);
+        }
+        // Convert response to text format (XML data)
+        return response.text();
+      })
+      .then(xmlText => {
+        // Parse XML text
+        const parser = new DOMParser();
+        const xmlDoc = parser.parseFromString(xmlText, 'text/xml');
+        // Get all book nodes
+        const books = xmlDoc.getElementsByTagName('book');
+        // Traverse book nodes and display data
+        for (let i = 0; i < books.length; i++) {
+          const book = books[i];
+          const id = book.getAttribute('id');
+          const title = book.getElementsByTagName('title')[0].textContent;
+          const author = book.getElementsByTagName('author')[0].textContent;
+          const price = book.getElementsByTagName('price')[0].textContent;
+          // Create HTML element and add to container
+          const bookItem = document.createElement('div');
+          bookItem.className = 'book-item';
+          bookItem.innerHTML = `
+            <p><strong>Book ID: </strong>${id}</p >
+            <p><strong>Title: </strong>${title}</p >
+            <p><strong>Author: </strong>${author}</p >
+            <p><strong>Price: </strong>￥${price}</p >
+          `;
+          bookContainer.appendChild(bookItem);
+        }
+      })
+      .catch(err => {
+        // Catch and print errors
+        console.error('Error: ' + err.message);
+        bookContainer.innerHTML = '<p>Failed to load book data. Please refresh the page and try again.</p >';
+      });
+  </script>
+</body>
+</html>
