@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User Profiles (JSON Data)</title>
+    <style>
+        /* 简单样式，优化展示效果 */
+        .user-card {
+            border: 1px solid #3498db;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 15px 0;
+            max-width: 600px;
+        }
+        .user-card h3 {
+            color: #2980b9;
+            margin-top: 0;
+        }
+        .info-group {
+            margin: 8px 0;
+        }
+        .label {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+    </style>
+</head>
+<body>
+    <h1>User Profiles</h1>
+    <!-- 用于展示用户数据的容器 -->
+    <div id="user-container"></div>
+
+    <script>
+        // 更稳健的 fetch + 容错显示
+        fetch('./userProfiles.json')
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Failed to fetch JSON: ' + response.status);
+                }
+                return response.json();
+            })
+            .then(data => {
+                console.log('Loaded JSON:', data);
+                const users = Array.isArray(data) ? data : (data.users || []);
+                const userContainer = document.getElementById('user-container');
+
+                if (!users.length) {
+                    userContainer.innerHTML = '<p>No user data found.</p>';
+                    return;
+                }
+
+                users.forEach((user, index) => {
+                    // 安全访问嵌套字段，避免抛错
+                    const prefs = user.preferences || {};
+                    const addr = user.address || {};
+                    const subscriptionStatus = prefs.subscription ? "Yes" : "No";
+                    const notificationStatus = prefs.notifications ? "Enabled" : "Disabled";
+
+                    const userHtml = `
+                        <div class="user-card">
+                            <h3>User ${index + 1}</h3>
+                            <div class="info-group"><span class="label">Full Name:</span> ${user.firstName || ''} ${user.lastName || ''}</div>
+                            <div class="info-group"><span class="label">Email:</span> ${user.email || ''}</div>
+                            <div class="info-group"><span class="label">Date of Birth:</span> ${user.dateOfBirth || ''}</div>
+                            <div class="info-group"><span class="label">Address:</span> ${addr.street || ''}, ${addr.city || ''}, ${addr.state || ''} ${addr.zipCode || ''}</div>
+                            <div class="info-group"><span class="label">Theme:</span> ${prefs.theme || ''}</div>
+                            <div class="info-group"><span class="label">Language:</span> ${prefs.language || ''}</div>
+                            <div class="info-group"><span class="label">Notifications:</span> ${notificationStatus}</div>
+                            <div class="info-group"><span class="label">Newsletter Subscription:</span> ${subscriptionStatus}</div>
+                        </div>
+                    `;
+                    userContainer.innerHTML += userHtml;
+                });
+            })
+            .catch(err => {
+                console.error('Error loading users:', err);
+                document.getElementById('user-container').innerHTML = `<p style="color: red;">Failed to load user data: ${err.message}</p>`;
+            });
+    </script>
+</body>
+</html>
